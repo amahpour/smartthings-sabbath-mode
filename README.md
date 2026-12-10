@@ -27,17 +27,17 @@ You need a **Client ID** and **Client Secret** from an OAuth app registered to y
 2. Run:
 
    ```bash
-   smartthings apps:create
+   smartthings smartapps:create
    ```
 
-   Newer CLI releases name this command `smartthings smartapps:create`. Run `smartthings --help` to see which one you have. The first run opens a browser so you can sign in to Samsung.
+   This is the CLI 3.x command. Older 1.x releases call it `smartthings apps:create`. The first run opens a browser so you can sign in to Samsung.
 3. Answer the prompts:
-   - **App type:** `OAuth-In App`
+   - **App type:** in CLI 3.x it creates an *API Access* app (called `OAuth-In App` in older releases)
    - **Display name / description:** anything, e.g. `Sabbath mode scheduler`
    - **Icon / target URL:** leave blank
    - **Scopes:** `r:devices:*` and `x:devices:*` (read devices, and send commands to them)
    - **Redirect URI:** `https://httpbin.org/get`. This is the default. See the note below.
-4. The CLI prints an **OAuth Client Id** and **OAuth Client Secret**. Copy both now: **the secret is shown only once.** If you lose it, run `smartthings apps:oauth:generate <appId>` to get a new one. That command also invalidates the old secret.
+4. The CLI prints an **OAuth Client Id** and **OAuth Client Secret**. Copy both now: **the secret is shown only once.** If you lose it, run `smartthings smartapps:oauth:generate <appId>` to get a new one (older CLI: `apps:oauth:generate`). That command also invalidates the old secret.
 
 ### Option B: Developer Workspace / Console
 
@@ -99,7 +99,7 @@ Every later run exchanges the refresh token at `https://api.smartthings.com/oaut
 ### Generating a new token later
 
 - **Refresh token expired or rejected** (logs say `run sabbath-mode setup again`): run `sabbath-mode setup` with the same Client ID and secret.
-- **Lost the client secret:** run `smartthings apps:oauth:generate <appId>` (find the appId with `smartthings apps`), then run `sabbath-mode setup`.
+- **Lost the client secret:** run `smartthings smartapps:oauth:generate <appId>` (find the appId with `smartthings smartapps`), then run `sabbath-mode setup`.
 - **Quick one-off testing only:** create a personal access token at <https://account.smartthings.com/tokens> with the *Devices* scopes (list, see, control). Export it as `SMARTTHINGS_ACCESS_TOKEN`; it overrides OAuth for that shell. PATs expire after 24 hours, so never use one for the schedule.
 
 ## 4. Check it
