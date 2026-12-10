@@ -26,12 +26,12 @@ log = logging.getLogger("sabbath_mode")
 ACCESS_TOKEN_ENV = "SMARTTHINGS_ACCESS_TOKEN"
 
 
-def _token(cfg: Config) -> str:
-    return oauth.access_token(cfg.token_file, override=os.environ.get(ACCESS_TOKEN_ENV))
+def _token(cfg: Config, reuse: bool = False) -> str:
+    return oauth.access_token(cfg.token_file, override=os.environ.get(ACCESS_TOKEN_ENV), reuse=reuse)
 
 
-def _client(cfg: Config) -> smartthings.Client:
-    return smartthings.Client(_token(cfg))
+def _client(cfg: Config, reuse: bool = False) -> smartthings.Client:
+    return smartthings.Client(_token(cfg, reuse))
 
 
 # ---------------------------------------------------------------- setup
@@ -232,7 +232,7 @@ def cmd_watch(cfg: Config, args) -> int:
         return 0
 
     try:
-        actual = _read_status(_client(cfg), cfg)["value"]
+        actual = _read_status(_client(cfg, reuse=True), cfg)["value"]
     except (net.HTTPError, OSError, oauth.AuthError) as exc:
         log.error("Could not read the fridge: %s", exc)
         record(expected=exp.state, result="error", detail=str(exc)[:300])

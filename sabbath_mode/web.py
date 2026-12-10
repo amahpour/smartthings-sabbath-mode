@@ -34,13 +34,7 @@ year_data = hebcal.year_data
 
 
 def _access_token(cfg: Config) -> str:
-    override = os.environ.get("SMARTTHINGS_ACCESS_TOKEN")
-    if override:
-        return override
-    tok = oauth.load_tokens(cfg.token_file)
-    if tok.access_valid_for() > 300:
-        return tok.access_token        # don't rotate the refresh token on every page view
-    return oauth.refresh(cfg.token_file).access_token
+    return oauth.access_token(cfg.token_file, override=os.environ.get("SMARTTHINGS_ACCESS_TOKEN"), reuse=True)
 
 
 def fridge_status(cfg: Config) -> dict:

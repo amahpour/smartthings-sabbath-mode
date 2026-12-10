@@ -180,11 +180,19 @@ def refresh(token_file: Path) -> TokenData:
     return data
 
 
-def access_token(token_file: Path, override: Optional[str] = None) -> str:
+def access_token(token_file: Path, override: Optional[str] = None, reuse: bool = False) -> str:
     """Refresh on every run (keeps the refresh token alive). If the refresh fails
-    for a transient reason but the cached access token is still good, use it."""
+    for a transient reason but the cached access token is still good, use it.
+
+    reuse=True: use the cached access token while it has 10+ minutes left, so
+    frequent callers (the watchdog, the web page) don't rotate the refresh token
+    every time."""
     if override:
         return override
+    if reuse:
+        cached = load_tokens(token_file)
+        if cached.access_valid_for() > 600:
+            return cached.access_token
     try:
         return refresh(token_file).access_token
     except net.HTTPError as exc:
