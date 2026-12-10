@@ -17,33 +17,15 @@ Works with any SmartThings device that exposes the `samsungce.sabbathMode` capab
 
 ---
 
-## 1. Create your SmartThings OAuth app (one time)
+## 1. How it signs in (no paid plan needed)
 
-You need a **Client ID** and **Client Secret** from an OAuth app registered to your own Samsung account. Nobody else should create these for you, and they never go in this repo.
+Since November 2026, SmartThings charges $4.99/month for the Developer Plan, which you need to create your own OAuth ("API Access") app. Personal access tokens are free but expire after 24 hours.
 
-### Option A: SmartThings CLI
+The default sign-in avoids both. `sabbath-mode login` signs in the same way Samsung's own [SmartThings CLI](https://github.com/SmartThingsCommunity/smartthings-cli) does: it uses the CLI's public OAuth client with PKCE, so you need no app and no secret.
 
-1. Install the CLI with `brew install smartthingscommunity/smartthings/smartthings` or `npm install -g @smartthings/cli`.
-2. Run:
+You get a 24-hour access token plus a refresh token. Every run trades the refresh token for a fresh pair, so the login renews itself indefinitely. It just has to be used at least every few weeks, and the weekly planner takes care of that.
 
-   ```bash
-   smartthings smartapps:create
-   ```
-
-   This is the CLI 3.x command. Older 1.x releases call it `smartthings apps:create`. The first run opens a browser so you can sign in to Samsung.
-3. Answer the prompts:
-   - **App type:** in CLI 3.x it creates an *API Access* app (called `OAuth-In App` in older releases)
-   - **Display name / description:** anything, e.g. `Sabbath mode scheduler`
-   - **Icon / target URL:** leave blank
-   - **Scopes:** `r:devices:*` and `x:devices:*` (read devices, and send commands to them)
-   - **Redirect URI:** `https://httpbin.org/get`. This is the default. See the note below.
-4. The CLI prints an **OAuth Client Id** and **OAuth Client Secret**. Copy both now: **the secret is shown only once.** If you lose it, run `smartthings smartapps:oauth:generate <appId>` to get a new one (older CLI: `apps:oauth:generate`). That command also invalidates the old secret.
-
-### Option B: Developer Workspace / Console
-
-Go to <https://developer.smartthings.com/workspace> and create an **API Access** / **OAuth** app (the console may label this *Service Integrations*). Use the same scopes and redirect URI as above, then save the Client ID and Client Secret.
-
-**About the redirect URI:** after you approve access, Samsung sends your browser to the redirect URI with a one-time `?code=...`. `https://httpbin.org/get` just displays the URL, so you can copy it from the address bar. The code is useless without your client secret and expires within minutes. If your app accepts `http://localhost:8765/callback`, pass that to `setup --redirect-uri` instead. `setup` will then catch the code itself, as long as the browser runs on the same machine.
+*Caveat:* this relies on the CLI's sign-in, which Samsung could change. If it stops working, use your own OAuth app (below) or a paid plan.
 
 ## 2. Install (Linux)
 
@@ -81,26 +63,40 @@ off_offset_minutes = 3
 
 The same settings apply to Yom Tov. The Havdalah time after a chag also uses `havdalah_minutes`.
 
-## 3. Authorize (one time)
+## 3. Sign in (one time)
 
 ```bash
-sabbath-mode setup
+sabbath-mode login
 ```
 
-1. Paste your Client ID.
-2. Paste your Client Secret. It is read with hidden input.
-3. Open the printed URL and sign in to Samsung yourself. Choose the location that has your fridge, then approve.
-4. Copy the full redirected URL (it contains `code=`) and paste it back.
+1. Open the printed URL in any browser and sign in to Samsung yourself.
+2. Samsung redirects to `http://localhost:61973/finish?code=...`. If the tool runs on a headless server, that page won't load, and that's expected.
+3. Copy the full address from the address bar and paste it back.
 
-The access token, the refresh token and your client credentials are saved to `~/.config/sabbath-mode/token.json` with mode `600`. `setup` then lists your Sabbath-capable devices. Put the fridge's `deviceId` in the config as `device_id`.
+The login is saved to `~/.config/sabbath-mode/token.json` with mode `600`. Run `sabbath-mode devices` to find the fridge's `deviceId` and put it in the config.
 
-Every later run exchanges the refresh token at `https://api.smartthings.com/oauth/token` (`grant_type=refresh_token`) and immediately saves the rotated pair. SmartThings refresh tokens are single-use and expire after about 30 days without use. The weekly planner refreshes them, so they stay alive. If the box is off for over a month, run `sabbath-mode setup` again.
+**Already signed in with the SmartThings CLI?** You can take over that login instead:
 
-### Generating a new token later
+```bash
+sabbath-mode import-cli ~/.config/@smartthings/cli/credentials.json
+```
 
-- **Refresh token expired or rejected** (logs say `run sabbath-mode setup again`): run `sabbath-mode setup` with the same Client ID and secret.
-- **Lost the client secret:** run `smartthings smartapps:oauth:generate <appId>` (find the appId with `smartthings smartapps`), then run `sabbath-mode setup`.
-- **Quick one-off testing only:** create a personal access token at <https://account.smartthings.com/tokens> with the *Devices* scopes (list, see, control). Export it as `SMARTTHINGS_ACCESS_TOKEN`; it overrides OAuth for that shell. PATs expire after 24 hours, so never use one for the schedule.
+On macOS the file is `~/Library/Application Support/@smartthings/cli/credentials.json`. Copy it to the server first. Refresh tokens are single-use, so the CLI on the source machine will ask you to log in again afterward.
+
+### If the login ever dies
+
+`status`, or the logs, will say `run sabbath-mode setup again`. This happens if the box was off for over a month, or if Samsung revokes the login. Run `sabbath-mode login` again.
+
+### Alternative: your own OAuth app (needs the paid Developer Plan)
+
+1. Run `smartthings smartapps:create`. This is the CLI 3.x command; older releases call it `apps:create`.
+2. It creates an *API Access* app. Give it the scopes `r:devices:*` and `x:devices:*`, and the redirect URI `https://httpbin.org/get`.
+3. Save the Client ID and Client Secret.
+4. Run `sabbath-mode setup`. It prompts for both and stores a refresh token the same way.
+
+### Quick testing only
+
+Create a personal access token at <https://account.smartthings.com/tokens> and export it as `SMARTTHINGS_ACCESS_TOKEN`. It expires after 24 hours.
 
 ## 4. Check it
 

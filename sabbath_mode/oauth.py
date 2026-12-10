@@ -28,6 +28,15 @@ TOKEN_URL = "https://api.smartthings.com/oauth/token"
 DEFAULT_SCOPES = "r:devices:* x:devices:*"
 DEFAULT_REDIRECT_URI = "https://httpbin.org/get"
 
+# Samsung's own SmartThings CLI signs in with a public OAuth client (PKCE, no
+# secret) that does not need a paid developer plan. `sabbath-mode login` uses
+# the same flow; values are from the CLI's open-source login-authenticator.ts.
+CLI_CLIENT_ID = "d18cf96e-c626-4433-bf51-ddbb10c5d1ed"
+CLI_AUTH_BASE = "https://oauthin-regional.api.smartthings.com/oauth"
+CLI_REFRESH_URL = "https://auth-global.api.smartthings.com/oauth/token"
+CLI_SCOPE = "controller:stCli"
+CLI_REDIRECT_URI = "http://localhost:61973/finish"
+
 log = logging.getLogger(__name__)
 
 
@@ -45,6 +54,7 @@ class TokenData:
     expires_at: float = 0.0   # unix time
     scope: str = ""
     refreshed_at: float = 0.0
+    token_url: str = TOKEN_URL   # where refresh_token grants go
 
     def access_valid_for(self) -> float:
         return self.expires_at - time.time()
@@ -92,6 +102,11 @@ def _locked(path: Path):
 
 def _basic(client_id: str, client_secret: str) -> str:
     return "Basic " + base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+
+
+def _auth_headers(data: "TokenData") -> dict:
+    # Confidential clients (your own OAuth app) use HTTP Basic; the public CLI client has no secret.
+    return {"Authorization": _basic(data.client_id, data.client_secret)} if data.client_secret else {}
 
 
 def _apply_token_response(data: TokenData, resp: dict) -> TokenData:
@@ -156,8 +171,7 @@ def refresh(token_file: Path) -> TokenData:
     """Spend the stored refresh token; persist the rotated pair before returning."""
     with _locked(token_file):
         data = load_tokens(token_file)
-        resp = net.request("POST", TOKEN_URL,
-                            headers={"Authorization": _basic(data.client_id, data.client_secret)},
+        resp = net.request("POST", data.token_url or TOKEN_URL, headers=_auth_headers(data),
                             form={"grant_type": "refresh_token", "refresh_token": data.refresh_token,
                                   "client_id": data.client_id})
         data = _apply_token_response(data, resp)
@@ -187,3 +201,54 @@ def access_token(token_file: Path, override: Optional[str] = None) -> str:
             log.warning("Token refresh failed (%s); using cached access token", exc)
             return cached.access_token
         raise
+
+
+# ---------------------------------------------------------------- CLI-style login (no paid plan)
+
+def pkce_pair() -> tuple:
+    import hashlib
+    verifier = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b"=").decode()
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    return verifier, challenge
+
+
+def cli_authorize_url(challenge: str) -> str:
+    q = urllib.parse.urlencode({
+        "scope": CLI_SCOPE, "response_type": "code", "client_id": CLI_CLIENT_ID,
+        "code_challenge": challenge, "code_challenge_method": "S256",
+        "redirect_uri": CLI_REDIRECT_URI, "client_type": "USER_LEVEL",
+    })
+    return f"{CLI_AUTH_BASE}/authorize?{q}"
+
+
+def cli_exchange_code(token_file: Path, code: str, verifier: str) -> TokenData:
+    resp = net.request("POST", f"{CLI_AUTH_BASE}/token",
+                       form={"grant_type": "authorization_code", "client_id": CLI_CLIENT_ID,
+                             "code_verifier": verifier, "code": code, "redirect_uri": CLI_REDIRECT_URI})
+    data = _apply_token_response(TokenData(CLI_CLIENT_ID, "", CLI_REDIRECT_URI, token_url=CLI_REFRESH_URL), resp)
+    if not data.refresh_token:
+        raise AuthError("Token response had no refresh_token")
+    with _locked(token_file):
+        save_tokens(token_file, data)
+    return data
+
+
+def import_cli_credentials(token_file: Path, cli_file: Path, profile: str = "default") -> TokenData:
+    """Take over the SmartThings CLI's saved login (credentials.json).
+
+    Refresh tokens are single-use, so after the first refresh here the CLI on
+    the machine the file came from will ask you to log in again. That's fine.
+    """
+    raw = json.loads(Path(cli_file).read_text())
+    key = next((k for k in raw if k.split(":", 1)[0] == profile), None)
+    if not key:
+        raise AuthError(f"No '{profile}' profile in {cli_file}")
+    info = raw[key]
+    import datetime as _dt
+    exp = _dt.datetime.fromisoformat(info["expires"].replace("Z", "+00:00")).timestamp()
+    data = TokenData(CLI_CLIENT_ID, "", CLI_REDIRECT_URI, refresh_token=info["refreshToken"],
+                     access_token=info["accessToken"], expires_at=exp, scope=info.get("scope", ""),
+                     refreshed_at=time.time(), token_url=CLI_REFRESH_URL)
+    with _locked(token_file):
+        save_tokens(token_file, data)
+    return data

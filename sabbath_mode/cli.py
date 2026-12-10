@@ -105,6 +105,32 @@ def cmd_setup(cfg: Config, args) -> int:
     return 0
 
 
+def cmd_login(cfg: Config, args) -> int:
+    """Sign in the way Samsung's SmartThings CLI does: no app, no paid plan."""
+    verifier, challenge = oauth.pkce_pair()
+    url = oauth.cli_authorize_url(challenge)
+    print("Open this URL in a browser and sign in to Samsung yourself:\n")
+    print(f"   {url}\n")
+    print("After you approve, the browser goes to http://localhost:61973/finish?code=...")
+    print("If this runs on another machine, that page won't load: that's expected.")
+    print("Copy the FULL address from the address bar and paste it here.\n")
+    pasted = input("Redirected URL: ").strip()
+    code = urllib.parse.parse_qs(urllib.parse.urlparse(pasted).query).get("code", [pasted])[0]
+    data = oauth.cli_exchange_code(cfg.token_file, code, verifier)
+    print(f"\nSaved login to {cfg.token_file} (mode 600); access valid {data.access_valid_for() / 3600:.1f}h, "
+          "renewed automatically on every run.")
+    return 0
+
+
+def cmd_import_cli(cfg: Config, args) -> int:
+    data = oauth.import_cli_credentials(cfg.token_file, Path(args.path).expanduser(), args.profile)
+    print(f"Imported SmartThings CLI login into {cfg.token_file} (mode 600)")
+    data = oauth.refresh(cfg.token_file)
+    print(f"Refreshed OK; access valid {data.access_valid_for() / 3600:.1f}h. "
+          "The CLI on the source machine will need `smartthings login` again.")
+    return 0
+
+
 # ---------------------------------------------------------------- devices / status
 
 def cmd_devices(cfg: Config, args) -> int:
@@ -255,6 +281,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--scopes", default=oauth.DEFAULT_SCOPES)
     s.add_argument("--no-browser", action="store_true", help="just print the URL")
     s.set_defaults(func=cmd_setup)
+
+    sub.add_parser("login", help="sign in like the SmartThings CLI (no OAuth app or paid plan needed)").set_defaults(func=cmd_login)
+
+    s = sub.add_parser("import-cli", help="take over a SmartThings CLI login (credentials.json)")
+    s.add_argument("path", help="e.g. ~/.config/@smartthings/cli/credentials.json (Linux) or "
+                                "'~/Library/Application Support/@smartthings/cli/credentials.json' (macOS)")
+    s.add_argument("--profile", default="default")
+    s.set_defaults(func=cmd_import_cli)
 
     sub.add_parser("devices", help="list devices that support Sabbath mode").set_defaults(func=cmd_devices)
     sub.add_parser("status", help="show Sabbath mode, token and scheduled timers").set_defaults(func=cmd_status)

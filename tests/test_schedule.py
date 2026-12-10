@@ -97,6 +97,24 @@ class OAuthTests(unittest.TestCase):
         with self.assertRaises(oauth.AuthError):
             oauth.parse_redirect(url, "other")
 
+    def test_cli_client_has_no_basic_auth(self):
+        d = oauth.TokenData(oauth.CLI_CLIENT_ID, "", oauth.CLI_REDIRECT_URI, token_url=oauth.CLI_REFRESH_URL)
+        self.assertEqual(oauth._auth_headers(d), {})
+        d2 = oauth.TokenData("id", "secret", "https://x")
+        self.assertTrue(oauth._auth_headers(d2)["Authorization"].startswith("Basic "))
+
+    def test_pkce_and_import(self):
+        v, c = oauth.pkce_pair()
+        self.assertIn(c, oauth.cli_authorize_url(c))
+        with tempfile.TemporaryDirectory() as d:
+            cli = Path(d) / "credentials.json"
+            cli.write_text(json.dumps({"default:api.smartthings.com": {
+                "accessToken": "a", "refreshToken": "r", "expires": "2030-01-01T00:00:00.000Z", "scope": "controller:stCli"}}))
+            tok = Path(d) / "token.json"
+            data = oauth.import_cli_credentials(tok, cli)
+            self.assertEqual((data.refresh_token, data.token_url), ("r", oauth.CLI_REFRESH_URL))
+            self.assertEqual(tok.stat().st_mode & 0o777, 0o600)
+
     def test_token_file_is_private(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "sub" / "token.json"
