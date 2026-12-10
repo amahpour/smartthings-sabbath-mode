@@ -1,0 +1,12 @@
+# Runs the watchdog on the hour and half hour, all week. It only touches the
+# fridge during a Shabbos/Yom Tov watch period; otherwise it exits immediately.
+[Unit]
+Description=Sabbath mode watchdog every 30 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00,30:00
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -120,9 +120,9 @@ Offsets: on 30 min before candle lighting, off 10 min after Havdalah
 
 ```bash
 sudo loginctl enable-linger "$USER"      # lets user timers run while you're logged out
-cp systemd/sabbath-mode-plan.* ~/.config/systemd/user/
+cp systemd/sabbath-mode-plan.* systemd/sabbath-mode-watch.* ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now sabbath-mode-plan.timer
+systemctl --user enable --now sabbath-mode-plan.timer sabbath-mode-watch.timer
 sabbath-mode plan                        # first run now, instead of waiting for Monday
 systemctl --user list-timers 'sabbath-mode-*'
 ```
@@ -135,10 +135,27 @@ How it works:
 - If the planner runs when the on-time has passed but candle lighting hasn't, it turns Sabbath mode on immediately. If candle lighting has already passed, it does nothing at all.
 - Failed commands (network, 5xx) are retried 5 times, 60 seconds apart.
 
+### Watchdog (failsafe)
+
+Once Sabbath mode is on, you can't fix it by hand if something turns it off. So `sabbath-mode-watch.timer` runs `sabbath-mode watch` on the hour and half hour:
+
+- From the on-time until the off-time it reads the fridge. If Sabbath mode is not **on**, it turns it back on and verifies.
+- For `watch_after_minutes` (default 60) after the off-time it checks that it is **off**, and turns it off if not.
+- The rest of the week it exits immediately without contacting SmartThings.
+- In the 5 minutes before the off-time it does nothing, so it can never race the scheduled off command.
+- Hebcal times come from a daily cache, so a Hebcal outage on Shabbos doesn't stop it.
+- Every check is logged to `~/.local/state/sabbath-mode/watch.json` and shown on the status page. Corrections also appear under "Recent commands" as `on (watchdog)` / `off (watchdog)`.
+
+```bash
+sabbath-mode watch --dry-run                              # what it would do right now
+sabbath-mode watch --dry-run --now 2026-12-12T12:00:00-08:00   # ...or at any time
+```
+
 Logs:
 
 ```bash
 journalctl --user -u 'sabbath-mode-*' --since -7d
+journalctl --user -u sabbath-mode-watch --since -2d      # watchdog only
 ```
 
 To run system-wide instead, set `systemd_scope = system` and `unit_dir = /etc/systemd/system`, and run the tool as root.
@@ -150,6 +167,7 @@ A small, read-only web page shows:
 - the fridge's current Sabbath mode
 - your settings
 - the last weekly plan run and recent on/off commands with their results
+- the watchdog's last run and its checks during Shabbos/Yom Tov
 - every Shabbos and Yom Tov for the next 12 months, with the on/off times and whether a timer is set
 - a month-by-month calendar of the Hebcal candle-lighting and Havdalah times
 
@@ -176,6 +194,7 @@ See [`config.example.toml`](config.example.toml) (or [`config.example.ini`](conf
 | `on_offset_minutes` | 30 | On this long before candle lighting |
 | `off_offset_minutes` | 10 | Off this long after Havdalah |
 | `horizon_days` | 21 | How far ahead to write timers |
+| `watch_after_minutes` | 60 | Watchdog keeps checking it's off this long after the off-time |
 | `token_file` | `~/.config/sabbath-mode/token.json` | OAuth tokens + client credentials (mode 600) |
 
 ## Security

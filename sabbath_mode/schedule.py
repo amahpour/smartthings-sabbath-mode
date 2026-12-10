@@ -59,3 +59,33 @@ def build(windows: List[Window], now: dt.datetime, on_offset: dt.timedelta,
             plan.events.append(Event(on_at, "on", w, not_after=off_at))
         plan.events.append(Event(off_at, "off", w, not_after=off_at + OFF_STALE_AFTER))
     return plan
+
+
+# ---------------------------------------------------------------- watchdog
+
+@dataclass
+class Expectation:
+    state: Optional[str]            # "on" | "off" | None (outside the watch period)
+    window: Optional[Window] = None
+    on_at: Optional[dt.datetime] = None
+    off_at: Optional[dt.datetime] = None
+    defer: bool = False             # the off timer is about to fire: leave it alone
+
+
+def expected(windows: List[Window], now: dt.datetime, on_offset: dt.timedelta,
+             off_offset: dt.timedelta, after: dt.timedelta,
+             guard: dt.timedelta = dt.timedelta(minutes=5)) -> Expectation:
+    """What Sabbath mode should read right now, for the watchdog.
+
+    "on" from the on-time until the off-time; "off" for `after` past the
+    off-time; None otherwise. Within `guard` before the off-time the answer is
+    "on" with defer=True, so the watchdog never races the scheduled off command.
+    """
+    for w in windows:
+        on_at = w.start - on_offset if w.start else None
+        off_at = w.end + off_offset
+        if (on_at is None or on_at <= now) and now < off_at:
+            return Expectation("on", w, on_at, off_at, defer=off_at - now < guard)
+        if off_at <= now < off_at + after:
+            return Expectation("off", w, on_at, off_at)
+    return Expectation(None)

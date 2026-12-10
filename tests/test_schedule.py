@@ -89,6 +89,42 @@ class PlanTests(unittest.TestCase):
         self.assertEqual({ev.window.start.date() for ev in plan.events}, {dt.date(2027, 4, 16)})
 
 
+class WatchTests(unittest.TestCase):
+    """Dec 11 2026 NYC: candles 4:10 PM Fri, Havdalah 5:14 PM Sat."""
+
+    def setUp(self):
+        self.wins = hebcal.windows(load("hebcal_dec_2026.json"))
+
+    def exp(self, now):
+        return schedule.expected(self.wins, t(now), on_offset=dt.timedelta(minutes=60),
+                                 off_offset=dt.timedelta(minutes=3), after=dt.timedelta(minutes=60))
+
+    def test_before_on_time_is_idle(self):
+        self.assertIsNone(self.exp("2026-12-11T15:00:00-05:00").state)
+
+    def test_from_on_time_through_shabbos_expects_on(self):
+        for now in ("2026-12-11T15:10:00-05:00", "2026-12-11T16:30:00-05:00", "2026-12-12T12:00:00-05:00"):
+            e = self.exp(now)
+            self.assertEqual((e.state, e.defer), ("on", False), now)
+        self.assertEqual(self.exp("2026-12-12T12:00:00-05:00").off_at, t("2026-12-12T17:17:00-05:00"))
+
+    def test_defers_to_the_off_timer_just_before_it_fires(self):
+        e = self.exp("2026-12-12T17:15:00-05:00")
+        self.assertEqual((e.state, e.defer), ("on", True))
+
+    def test_expects_off_for_an_hour_after(self):
+        self.assertEqual(self.exp("2026-12-12T17:30:00-05:00").state, "off")
+        self.assertEqual(self.exp("2026-12-12T18:16:00-05:00").state, "off")
+        self.assertIsNone(self.exp("2026-12-12T18:18:00-05:00").state)
+
+    def test_multi_day_yom_tov_stays_on_between_days(self):
+        wins = hebcal.windows(load("hebcal_pesach_5787.json"))
+        e = schedule.expected(wins, t("2027-04-22T23:00:00-04:00"), on_offset=ON, off_offset=OFF,
+                              after=dt.timedelta(minutes=60))
+        self.assertEqual(e.state, "on")
+        self.assertIn("Pesach I", e.window.holidays)
+
+
 class OAuthTests(unittest.TestCase):
     def test_parse_redirect(self):
         url = "https://httpbin.org/get?code=abc123&state=xyz"

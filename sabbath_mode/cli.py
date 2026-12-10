@@ -1,4 +1,4 @@
-"""Command-line interface: setup, devices, status, set, plan, refresh."""
+"""Command-line interface: setup, devices, status, set, plan, watch, refresh, web."""
 
 from __future__ import annotations
 
@@ -161,11 +161,12 @@ def cmd_status(cfg: Config, args) -> int:
 
 def cmd_set(cfg: Config, args) -> int:
     device_id = cfg.require_device()
+    label = args.action + (" (watchdog)" if getattr(args, "source", "") == "watchdog" else "")
     now = dt.datetime.now(dt.timezone.utc)
     if args.not_after and now > dt.datetime.fromisoformat(args.not_after):
         log.warning("Skipping '%s': it is past --not-after %s (stale catch-up after downtime)",
                     args.action, args.not_after)
-        state.record_command(args.action, "skipped", f"past --not-after {args.not_after}")
+        state.record_command(label, "skipped", f"past --not-after {args.not_after}")
         return 0
     if args.dry_run:
         print(f"[dry-run] would POST {args.action} to device {device_id} and verify")
@@ -177,10 +178,10 @@ def cmd_set(cfg: Config, args) -> int:
         try:
             st = _client(cfg).set_and_verify(device_id, args.action, cfg.component)
             log.info("Sabbath mode is %s (verified, status timestamp %s)", st["value"], st["timestamp"])
-            state.record_command(args.action, "ok", f"verified {st['value']} (attempt {attempt})")
+            state.record_command(label, "ok", f"verified {st['value']} (attempt {attempt})")
             return 0
         except oauth.AuthError as exc:
-            state.record_command(args.action, "failed", str(exc))
+            state.record_command(label, "failed", str(exc))
             raise
         except (net.HTTPError, smartthings.CommandFailed, OSError) as exc:
             log.error("Attempt %d/%d failed: %s", attempt, attempts, exc)
@@ -188,8 +189,66 @@ def cmd_set(cfg: Config, args) -> int:
             if attempt < attempts:
                 time.sleep(cfg.retry_delay_seconds)
     log.error("Giving up: Sabbath mode NOT set to %s", args.action)
-    state.record_command(args.action, "failed", f"{attempts} attempts; last: {last_error}")
+    state.record_command(label, "failed", f"{attempts} attempts; last: {last_error}")
     return 1
+
+
+# ---------------------------------------------------------------- watch
+
+def _read_status(client: smartthings.Client, cfg: Config, tries: int = 3) -> dict:
+    for attempt in range(1, tries + 1):
+        try:
+            return client.sabbath_status(cfg.require_device(), cfg.component)
+        except (net.HTTPError, OSError) as exc:
+            if attempt == tries:
+                raise
+            log.warning("Status read failed (%s); retrying in 20s", exc)
+            time.sleep(20)
+    raise AssertionError("unreachable")
+
+
+def cmd_watch(cfg: Config, args) -> int:
+    """Failsafe, run every 30 minutes: during a window (and for a while after),
+    read the fridge and set Sabbath mode back if it isn't what it should be."""
+    now = dt.datetime.fromisoformat(args.now) if args.now else dt.datetime.now().astimezone()
+    data = hebcal.year_data(cfg)["data"]
+    tz = ZoneInfo(data.get("location", {}).get("tzid") or "UTC")
+    now = now.astimezone(tz)
+    exp = schedule.expected(hebcal.windows(data, tz), now,
+                            on_offset=dt.timedelta(minutes=cfg.on_offset_minutes),
+                            off_offset=dt.timedelta(minutes=cfg.off_offset_minutes),
+                            after=dt.timedelta(minutes=cfg.watch_after_minutes))
+    record = (lambda **kw: None) if args.dry_run else (lambda **kw: state.record_watch(kw))
+
+    if exp.state is None:
+        print("Outside every watch period; nothing to check.")
+        record(result="idle")
+        return 0
+    where = (f"{exp.window.label}: on {exp.on_at:%a %-I:%M %p} -> off {exp.off_at:%a %-I:%M %p}"
+             if exp.on_at else f"{exp.window.label}: off {exp.off_at:%a %-I:%M %p}")
+    if exp.defer:
+        print(f"The off timer fires at {exp.off_at:%-I:%M %p}; leaving it to that ({where}).")
+        record(expected="on", result="deferred", detail=where)
+        return 0
+
+    try:
+        actual = _read_status(_client(cfg), cfg)["value"]
+    except (net.HTTPError, OSError, oauth.AuthError) as exc:
+        log.error("Could not read the fridge: %s", exc)
+        record(expected=exp.state, result="error", detail=str(exc)[:300])
+        return 1
+    print(f"Expected {exp.state.upper()}, fridge reads {str(actual).upper()}  ({where})")
+    if actual == exp.state:
+        record(expected=exp.state, actual=actual, result="ok", detail=where)
+        return 0
+
+    if args.dry_run:
+        print(f"[dry-run] would set Sabbath mode {exp.state} and verify")
+        return 0
+    log.warning("Sabbath mode reads %r but should be %r: correcting", actual, exp.state)
+    rc = cmd_set(cfg, argparse.Namespace(action=exp.state, dry_run=False, not_after=None, source="watchdog"))
+    record(expected=exp.state, actual=actual, result="corrected" if rc == 0 else "failed", detail=where)
+    return rc
 
 
 # ---------------------------------------------------------------- plan
@@ -304,6 +363,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true", help="print the schedule only")
     s.add_argument("--now", help="pretend it is this ISO time (testing)")
     s.set_defaults(func=cmd_plan)
+
+    s = sub.add_parser("watch", help="failsafe check (every 30 min): set Sabbath mode back if it's wrong")
+    s.add_argument("--dry-run", action="store_true", help="check only; never send a command")
+    s.add_argument("--now", help="pretend it is this ISO time (testing)")
+    s.set_defaults(func=cmd_watch)
 
     s = sub.add_parser("web", help="read-only web page: status, timers, 12-month Hebcal calendar")
     s.add_argument("--host", default="127.0.0.1", help="0.0.0.0 to reach it from other machines (default 127.0.0.1)")

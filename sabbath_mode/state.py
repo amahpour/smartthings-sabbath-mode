@@ -47,3 +47,13 @@ def record_command(action: str, outcome: str, detail: str = "") -> None:
 def record_plan(result: str, events: list, inside: Optional[str] = None, error: str = "") -> None:
     write("last-plan.json", {"at": now_iso(), "result": result, "inside": inside,
                              "events": events, "error": error})
+
+
+def record_watch(entry: dict) -> None:
+    """Every run updates `last`; runs inside a watch period also go in `history`."""
+    doc = read("watch.json", {}) or {}
+    entry = {"at": now_iso(), **entry}
+    doc["last"] = entry
+    if entry.get("result") != "idle":
+        doc["history"] = (doc.get("history", []) + [entry])[-HISTORY_MAX:]
+    write("watch.json", doc)

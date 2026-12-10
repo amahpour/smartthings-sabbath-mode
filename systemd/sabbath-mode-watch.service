@@ -1,0 +1,11 @@
+# Failsafe watchdog, started by sabbath-mode-watch.timer. Outside Shabbos/Yom Tov
+# it exits at once. From the on-time until watch_after_minutes past the off-time
+# it reads the fridge and sets Sabbath mode back if it isn't what it should be.
+[Unit]
+Description=Check the fridge's Sabbath mode and correct it if wrong
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sabbath-mode watch

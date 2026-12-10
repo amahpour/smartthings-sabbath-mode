@@ -12,10 +12,18 @@ import datetime as dt
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from . import net
+import json
+import logging
+import time
+
+from . import net, state
 from .config import Config
 
 API = "https://www.hebcal.com/hebcal"
+YEAR_CACHE = "hebcal-year.json"
+CACHE_TTL = 24 * 3600
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -55,6 +63,33 @@ def fetch(cfg: Config, start: dt.date, end: dt.date) -> dict:
     else:
         params["M"] = "on"   # tzeit hakochavim (sun 8.5 deg below horizon)
     return net.request("GET", API, params=params)
+
+
+def _settings_key(cfg: Config) -> str:
+    return json.dumps([cfg.zip, cfg.geonameid, cfg.candle_minutes, cfg.havdalah_minutes, cfg.israel])
+
+
+def year_data(cfg: Config, force: bool = False) -> dict:
+    """12 months of times, cached on disk and refreshed daily.
+
+    If Hebcal can't be reached, a stale cache for the same settings is used.
+    """
+    cached = state.read(YEAR_CACHE)
+    usable = bool(cached and cached.get("key") == _settings_key(cfg))
+    if not force and usable and time.time() - cached.get("fetched", 0) < CACHE_TTL:
+        return cached
+    today = dt.date.today()
+    try:
+        data = fetch(cfg, today - dt.timedelta(days=7), today + dt.timedelta(days=380))
+    except (net.HTTPError, OSError) as exc:
+        if usable:
+            log.warning("Hebcal unreachable (%s); using cached times from %s", exc,
+                        dt.datetime.fromtimestamp(cached["fetched"]).isoformat(timespec="minutes"))
+            return cached
+        raise
+    cached = {"key": _settings_key(cfg), "fetched": time.time(), "data": data}
+    state.write(YEAR_CACHE, cached)
+    return cached
 
 
 def _parse(s: str) -> dt.datetime:

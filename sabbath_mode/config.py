@@ -43,6 +43,7 @@ class Config:
     on_offset_minutes: int = 30   # turn on this many minutes BEFORE candle lighting
     off_offset_minutes: int = 10  # turn off this many minutes AFTER Havdalah
     horizon_days: int = 21
+    watch_after_minutes: int = 60  # watchdog keeps checking it's OFF this long after the off-time
     unit_dir: Path = DEFAULT_UNIT_DIR
     systemd_scope: str = "user"   # "user" (systemctl --user) or "system"
     # Command behavior
@@ -64,7 +65,7 @@ class Config:
 
 
 _INT_KEYS = {"candle_minutes", "on_offset_minutes", "off_offset_minutes",
-             "horizon_days", "retries", "retry_delay_seconds"}
+             "horizon_days", "watch_after_minutes", "retries", "retry_delay_seconds"}
 _BOOL_KEYS = {"israel"}
 _PATH_KEYS = {"token_file", "unit_dir"}
 

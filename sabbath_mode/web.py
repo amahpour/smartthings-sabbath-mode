@@ -24,28 +24,13 @@ from . import hebcal, oauth, smartthings, state, systemd
 from .config import Config
 
 log = logging.getLogger(__name__)
-YEAR_CACHE = "hebcal-year.json"
-CACHE_TTL = 24 * 3600
 STATUS_TTL = 60
 _status_cache: Dict[str, object] = {}
 
 
 # ---------------------------------------------------------------- data
 
-def _settings_key(cfg: Config) -> str:
-    return json.dumps([cfg.zip, cfg.geonameid, cfg.candle_minutes, cfg.havdalah_minutes, cfg.israel])
-
-
-def year_data(cfg: Config, force: bool = False) -> dict:
-    cached = state.read(YEAR_CACHE)
-    if (not force and cached and cached.get("key") == _settings_key(cfg)
-            and time.time() - cached.get("fetched", 0) < CACHE_TTL):
-        return cached
-    today = dt.date.today()
-    data = hebcal.fetch(cfg, today - dt.timedelta(days=7), today + dt.timedelta(days=380))
-    cached = {"key": _settings_key(cfg), "fetched": time.time(), "data": data}
-    state.write(YEAR_CACHE, cached)
-    return cached
+year_data = hebcal.year_data
 
 
 def _access_token(cfg: Config) -> str:
@@ -94,6 +79,14 @@ def installed_timers(cfg: Config) -> Dict[str, str]:
     return {n: (out[i] if i < len(out) else "unknown") for i, n in enumerate(names)}
 
 
+def _unit_active(cfg: Config, unit: str) -> str:
+    cmd = ["systemctl"] + (["--user"] if cfg.systemd_scope == "user" else []) + ["is-active", unit]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
 def build(cfg: Config) -> dict:
     cached = year_data(cfg)
     data = cached["data"]
@@ -119,6 +112,7 @@ def build(cfg: Config) -> dict:
         "fetched": dt.datetime.fromtimestamp(cached["fetched"], tz),
         "items": data.get("items", []), "windows": rows, "timers": timers,
         "fridge": fridge_status(cfg), "token": token_info(cfg),
+        "watch": state.read("watch.json", {}) or {}, "watch_timer": _unit_active(cfg, "sabbath-mode-watch.timer"),
         "last_plan": state.read("last-plan.json"), "commands": list(reversed(state.read("commands.json", [])))[:15],
     }
 
@@ -219,6 +213,26 @@ def render(v: dict, cfg: Config) -> str:
     settings = (f'<b>{cfg.on_offset_minutes} min before / {cfg.off_offset_minutes} min after</b>'
                 f'<span class="muted">candles {cfg.candle_minutes} min before sunset; Havdalah {hav}</span>')
 
+    wd = v["watch"]
+    last = wd.get("last") or {}
+    if v["watch_timer"] != "active":
+        watch = f'<b class="bad">timer {html.escape(v["watch_timer"])}</b><span class="muted">enable sabbath-mode-watch.timer</span>'
+    elif not last:
+        watch = '<b>armed</b><span class="muted">no checks yet</span>'
+    else:
+        res = last.get("result", "")
+        cls = "bad" if res in ("error", "failed") else "on"
+        text = {"idle": "armed, idle", "ok": f'checked: {last.get("actual", "")} ✓'}.get(res, res)
+        watch = (f'<b class="{cls}">{html.escape(text)}</b>'
+                 f'<span class="muted">last run {html.escape(last.get("at", ""))} · every :00 and :30</span>')
+    watch_rows = "".join(
+        f'<tr><td>{html.escape(c["at"])}</td><td>{html.escape(c.get("expected", ""))}</td>'
+        f'<td>{html.escape(str(c.get("actual", "")))}</td>'
+        f'<td><span class="pill {"ok" if c["result"] in ("ok", "corrected") else "err" if c["result"] in ("error", "failed") else "no"}">{html.escape(c["result"])}</span></td>'
+        f'<td class="muted">{html.escape(c.get("detail", ""))}</td></tr>'
+        for c in list(reversed(wd.get("history", [])))[:12]
+    ) or '<tr><td colspan="5" class="muted">No checks during Shabbos/Yom Tov yet.</td></tr>'
+
     win_rows = []
     for w in v["windows"][:60]:
         win_rows.append(
@@ -241,6 +255,7 @@ def render(v: dict, cfg: Config) -> str:
  <div class="card"><span class="muted">Settings</span>{settings}</div>
  <div class="card"><span class="muted">Last weekly plan</span>{plan}</div>
  <div class="card"><span class="muted">SmartThings sign-in</span>{token}</div>
+ <div class="card"><span class="muted">Watchdog</span>{watch}</div>
 </div>
 <h2>Upcoming Shabbos &amp; Yom Tov</h2>
 <p class="muted">Timers are written up to {cfg.horizon_days} days ahead by the weekly plan; later dates show "not yet".</p>
@@ -251,6 +266,9 @@ def render(v: dict, cfg: Config) -> str:
 {"".join(win_rows[8:])}</table></details>
 <h2>Recent commands</h2>
 <table><tr><th>When</th><th>Action</th><th>Result</th><th>Detail</th></tr>{cmd_rows}</table>
+<h2>Watchdog checks</h2>
+<p class="muted">Every 30 minutes from the on-time until {cfg.watch_after_minutes} min after the off-time: reads the fridge and sets it back if it's wrong.</p>
+<table><tr><th>When</th><th>Expected</th><th>Fridge read</th><th>Result</th><th>Detail</th></tr>{watch_rows}</table>
 <h2>Calendar</h2>
 <p class="muted">Shaded = Shabbos/Yom Tov. 🕯 candle lighting · ✦ Havdalah.</p>
 {_months(v)}
@@ -258,7 +276,7 @@ def render(v: dict, cfg: Config) -> str:
 
 
 def _json(v: dict) -> str:
-    out = {k: v[k] for k in ("location", "fridge", "token", "last_plan", "commands")}
+    out = {k: v[k] for k in ("location", "fridge", "token", "watch", "last_plan", "commands")}
     out["now"] = v["now"].isoformat()
     out["windows"] = [{k: (x.isoformat() if isinstance(x, dt.datetime) else x) for k, x in w.items() if k != "candles"}
                       for w in v["windows"]]
