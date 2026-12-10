@@ -1,0 +1,82 @@
+{
+    "title": "Hebcal New York June 2027",
+    "date": "2026-12-10T18:24:52.032Z",
+    "version": "v1.34.0",
+    "location": {
+        "title": "New York, NY 10001",
+        "city": "New York",
+        "tzid": "America/New_York",
+        "latitude": 40.7508,
+        "longitude": -73.996122,
+        "cc": "US",
+        "country": "United States",
+        "elevation": 34,
+        "admin1": "NY",
+        "geo": "zip",
+        "zip": "10001",
+        "state": "NY",
+        "stateName": "New York"
+    },
+    "range": {
+        "start": "2027-06-10",
+        "end": "2027-06-12"
+    },
+    "items": [
+        {
+            "title": "Erev Shavuot",
+            "date": "2027-06-10",
+            "hdate": "5 Sivan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e2\u05e8\u05d1 \u05e9\u05d1\u05d5\u05e2\u05d5\u05ea",
+            "link": "https://hebcal.com/h/shavuot-2027?us=js&um=api",
+            "memo": "Festival of Weeks. Commemorates the giving of the Torah at Mount Sinai"
+        },
+        {
+            "title": "Candle lighting: 8:08pm",
+            "date": "2027-06-10T20:08:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Erev Shavuot"
+        },
+        {
+            "title": "Shavuot I",
+            "date": "2027-06-11",
+            "hdate": "6 Sivan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e9\u05d1\u05d5\u05e2\u05d5\u05ea \u05d0\u05f3",
+            "link": "https://hebcal.com/h/shavuot-2027?us=js&um=api",
+            "memo": "Festival of Weeks. Commemorates the giving of the Torah at Mount Sinai"
+        },
+        {
+            "title": "Candle lighting: 8:09pm",
+            "date": "2027-06-11T20:09:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Shavuot I"
+        },
+        {
+            "title": "Shavuot II",
+            "date": "2027-06-12",
+            "hdate": "7 Sivan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e9\u05d1\u05d5\u05e2\u05d5\u05ea \u05d1\u05f3",
+            "link": "https://hebcal.com/h/shavuot-2027?us=js&um=api",
+            "memo": "Festival of Weeks. Commemorates the giving of the Torah at Mount Sinai"
+        },
+        {
+            "title": "Havdalah: 9:18pm",
+            "date": "2027-06-12T21:18:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Shavuot II"
+        }
+    ]
+}

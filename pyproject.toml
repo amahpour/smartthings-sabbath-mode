@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smartthings-sabbath-mode"
+version = "0.1.0"
+description = "Turn a Samsung SmartThings fridge's Sabbath mode on before Shabbos/Yom Tov and off after, using Hebcal times."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+sabbath-mode = "sabbath_mode.cli:main"
+
+[tool.setuptools]
+packages = ["sabbath_mode"]

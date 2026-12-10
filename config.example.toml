@@ -1,0 +1,33 @@
+# sabbath-mode settings.
+# Copy to ~/.config/sabbath-mode/config.toml and edit. (Needs Python 3.11+, or
+# `pip install tomli` on 3.9/3.10; otherwise use config.example.ini.)
+# Any key can also be set as an environment variable SABBATH_MODE_<KEY>.
+# No secrets go in this file: the OAuth client secret and tokens live in token_file.
+
+[smartthings]
+device_id = ""                  # from `sabbath-mode devices`
+component = "main"
+token_file = "~/.config/sabbath-mode/token.json"
+
+[location]
+zip = ""                        # US zip code, OR...
+geonameid = ""                  # ...a GeoNames id (works anywhere; look it up on hebcal.com)
+candle_minutes = 18             # candle lighting, minutes before sunset (Jerusalem: 40)
+# When Shabbos/Yom Tov ends. Leave commented out for Hebcal's default
+# (tzeit: sun 8.5 degrees below the horizon). For Rabbeinu Tam use 72.
+# havdalah_minutes = 72
+israel = false                  # true = Israel holiday schedule
+
+[schedule]
+# Sabbath mode turns ON this many minutes BEFORE candle lighting.
+# Use a bigger number (e.g. 60) to leave time to check the fridge by hand.
+on_offset_minutes = 30
+# ...and OFF this many minutes AFTER Havdalah (0 = right at Havdalah).
+off_offset_minutes = 10
+horizon_days = 21               # how far ahead `plan` writes timers
+unit_dir = "~/.config/systemd/user"
+systemd_scope = "user"          # "user" (systemctl --user) or "system"
+
+[command]
+retries = 5
+retry_delay_seconds = 60

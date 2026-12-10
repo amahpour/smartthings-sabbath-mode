@@ -1,0 +1,13 @@
+# Runs the planner every Monday morning (and at boot if a run was missed).
+# The planner refuses to change anything while Shabbos/Yom Tov is in progress,
+# and plans 21 days ahead, so a skipped week is harmless.
+[Unit]
+Description=Weekly Sabbath mode planning
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00:00
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,310 @@
+{
+    "title": "Hebcal New York 2027",
+    "date": "2026-12-10T18:24:51.412Z",
+    "version": "v1.34.0",
+    "location": {
+        "title": "New York, NY 10001",
+        "city": "New York",
+        "tzid": "America/New_York",
+        "latitude": 40.7508,
+        "longitude": -73.996122,
+        "cc": "US",
+        "country": "United States",
+        "elevation": 34,
+        "admin1": "NY",
+        "geo": "zip",
+        "zip": "10001",
+        "state": "NY",
+        "stateName": "New York"
+    },
+    "range": {
+        "start": "2027-09-25",
+        "end": "2027-10-30"
+    },
+    "items": [
+        {
+            "title": "Havdalah: 7:29pm",
+            "date": "2027-09-25T19:29:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        },
+        {
+            "title": "Erev Rosh Hashana",
+            "date": "2027-10-01",
+            "hdate": "29 Elul 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e2\u05e8\u05d1 \u05e8\u05d0\u05e9 \u05d4\u05e9\u05e0\u05d4",
+            "link": "https://hebcal.com/h/rosh-hashana-2027?us=js&um=api",
+            "memo": "The Jewish New Year. Also spelled Rosh Hashanah"
+        },
+        {
+            "title": "Candle lighting: 6:20pm",
+            "date": "2027-10-01T18:20:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Erev Rosh Hashana"
+        },
+        {
+            "title": "Rosh Hashana 5788",
+            "date": "2027-10-02",
+            "hdate": "1 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e8\u05d0\u05e9 \u05d4\u05e9\u05e0\u05d4 \u05ea\u05e9\u05e4\u05f4\u05d7",
+            "link": "https://hebcal.com/h/rosh-hashana-2027?us=js&um=api",
+            "memo": "The Jewish New Year. Also spelled Rosh Hashanah"
+        },
+        {
+            "title": "Candle lighting: 7:17pm",
+            "date": "2027-10-02T19:17:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Rosh Hashana 5788"
+        },
+        {
+            "title": "Rosh Hashana II",
+            "date": "2027-10-03",
+            "hdate": "2 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e8\u05d0\u05e9 \u05d4\u05e9\u05e0\u05d4 \u05d1\u05f3",
+            "link": "https://hebcal.com/h/rosh-hashana-2027?us=js&um=api",
+            "memo": "The Jewish New Year. Also spelled Rosh Hashanah"
+        },
+        {
+            "title": "Havdalah: 7:15pm",
+            "date": "2027-10-03T19:15:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Rosh Hashana II"
+        },
+        {
+            "title": "Candle lighting: 6:08pm",
+            "date": "2027-10-08T18:08:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea"
+        },
+        {
+            "title": "Havdalah: 7:06pm",
+            "date": "2027-10-09T19:06:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        },
+        {
+            "title": "Erev Yom Kippur",
+            "date": "2027-10-10",
+            "hdate": "9 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e2\u05e8\u05d1 \u05d9\u05d5\u05dd \u05db\u05d9\u05e4\u05d5\u05e8",
+            "link": "https://hebcal.com/h/yom-kippur-2027?us=js&um=api",
+            "memo": "Evening of Yom Kippur (Day of Atonement), which includes the Kol Nidre service. The Yom Kippur fast begins at sundown and continues for 25 hours"
+        },
+        {
+            "title": "Candle lighting: 6:05pm",
+            "date": "2027-10-10T18:05:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Erev Yom Kippur"
+        },
+        {
+            "title": "Yom Kippur",
+            "date": "2027-10-11",
+            "hdate": "10 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05d9\u05d5\u05dd \u05db\u05d9\u05e4\u05d5\u05e8",
+            "link": "https://hebcal.com/h/yom-kippur-2027?us=js&um=api",
+            "memo": "Day of Atonement. The holiest day of the year in Judaism, traditionally observed with a 25-hour period of fasting and intensive prayer"
+        },
+        {
+            "title": "Havdalah: 7:03pm",
+            "date": "2027-10-11T19:03:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Yom Kippur"
+        },
+        {
+            "title": "Erev Sukkot",
+            "date": "2027-10-15",
+            "hdate": "14 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e2\u05e8\u05d1 \u05e1\u05d5\u05db\u05d5\u05ea",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Candle lighting: 5:57pm",
+            "date": "2027-10-15T17:57:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Erev Sukkot"
+        },
+        {
+            "title": "Sukkot I",
+            "date": "2027-10-16",
+            "hdate": "15 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d0\u05f3",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Candle lighting: 6:55pm",
+            "date": "2027-10-16T18:55:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Sukkot I"
+        },
+        {
+            "title": "Sukkot II",
+            "date": "2027-10-17",
+            "hdate": "16 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d1\u05f3",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Havdalah: 6:54pm",
+            "date": "2027-10-17T18:54:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Sukkot II"
+        },
+        {
+            "title": "Sukkot III (CH\u2019\u2019M)",
+            "date": "2027-10-18",
+            "hdate": "17 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Sukkot III (CH''M)",
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d2\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Sukkot IV (CH\u2019\u2019M)",
+            "date": "2027-10-19",
+            "hdate": "18 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Sukkot IV (CH''M)",
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d3\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Sukkot V (CH\u2019\u2019M)",
+            "date": "2027-10-20",
+            "hdate": "19 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Sukkot V (CH''M)",
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d4\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Sukkot VI (CH\u2019\u2019M)",
+            "date": "2027-10-21",
+            "hdate": "20 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Sukkot VI (CH''M)",
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d5\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Sukkot VII (Hoshana Raba)",
+            "date": "2027-10-22",
+            "hdate": "21 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e1\u05d5\u05db\u05d5\u05ea \u05d6\u05f3 (\u05d4\u05d5\u05e9\u05e2\u05e0\u05d0 \u05e8\u05d1\u05d4)",
+            "link": "https://hebcal.com/h/sukkot-2027?us=js&um=api",
+            "memo": "Feast of Booths. Also called the Feast of Tabernacles, the seven-day holiday is one of the Three Pilgrimage Festivals (Hebrew: \u05e9\u05dc\u05d5\u05e9 \u05e8\u05d2\u05dc\u05d9\u05dd, shalosh regalim)"
+        },
+        {
+            "title": "Candle lighting: 5:47pm",
+            "date": "2027-10-22T17:47:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Sukkot VII (Hoshana Raba)"
+        },
+        {
+            "title": "Shmini Atzeret",
+            "date": "2027-10-23",
+            "hdate": "22 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e9\u05de\u05d9\u05e0\u05d9 \u05e2\u05e6\u05e8\u05ea",
+            "link": "https://hebcal.com/h/shmini-atzeret-2027?us=js&um=api",
+            "memo": "Eighth Day of Assembly. Immediately following Sukkot, it is observed as a separate holiday in the Diaspora and is combined with Simchat Torah in Israel"
+        },
+        {
+            "title": "Candle lighting: 6:45pm",
+            "date": "2027-10-23T18:45:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Shmini Atzeret"
+        },
+        {
+            "title": "Simchat Torah",
+            "date": "2027-10-24",
+            "hdate": "23 Tishrei 5788",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e9\u05de\u05d7\u05ea \u05ea\u05d5\u05e8\u05d4",
+            "link": "https://hebcal.com/h/simchat-torah-2027?us=js&um=api",
+            "memo": "Day of Celebrating the Torah. Celebration marking the conclusion of the annual cycle of public Torah readings, and the beginning of a new cycle"
+        },
+        {
+            "title": "Havdalah: 6:44pm",
+            "date": "2027-10-24T18:44:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Simchat Torah"
+        },
+        {
+            "title": "Candle lighting: 5:38pm",
+            "date": "2027-10-29T17:38:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea"
+        },
+        {
+            "title": "Havdalah: 6:37pm",
+            "date": "2027-10-30T18:37:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        }
+    ]
+}

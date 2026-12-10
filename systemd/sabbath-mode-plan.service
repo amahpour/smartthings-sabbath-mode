@@ -1,0 +1,12 @@
+# Weekly planner: fetches Hebcal times and (re)writes the one-shot on/off timers.
+# Install to ~/.config/systemd/user/ and edit ExecStart to point at your install.
+[Unit]
+Description=Plan SmartThings fridge Sabbath mode timers from Hebcal
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# pip install:      ExecStart=%h/.local/bin/sabbath-mode plan
+# git checkout:     ExecStart=/usr/bin/python3 -m sabbath_mode plan   (with WorkingDirectory= the checkout)
+ExecStart=%h/.local/bin/sabbath-mode plan

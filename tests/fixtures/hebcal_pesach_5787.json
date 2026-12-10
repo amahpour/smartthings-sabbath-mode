@@ -1,0 +1,223 @@
+{
+    "title": "Hebcal New York 2027",
+    "date": "2026-12-10T18:24:51.731Z",
+    "version": "v1.34.0",
+    "location": {
+        "title": "New York, NY 10001",
+        "city": "New York",
+        "tzid": "America/New_York",
+        "latitude": 40.7508,
+        "longitude": -73.996122,
+        "cc": "US",
+        "country": "United States",
+        "elevation": 34,
+        "admin1": "NY",
+        "geo": "zip",
+        "zip": "10001",
+        "state": "NY",
+        "stateName": "New York"
+    },
+    "range": {
+        "start": "2027-04-16",
+        "end": "2027-05-01"
+    },
+    "items": [
+        {
+            "title": "Candle lighting: 7:18pm",
+            "date": "2027-04-16T19:18:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea"
+        },
+        {
+            "title": "Havdalah: 8:20pm",
+            "date": "2027-04-17T20:20:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        },
+        {
+            "title": "Finish eating chametz",
+            "date": "2027-04-21T10:40:00-04:00",
+            "category": "zmanim",
+            "subcat": "achilasChametz",
+            "hebrew": "\u05e1\u05d5\u05e3 \u05d6\u05de\u05df \u05d0\u05db\u05d9\u05dc\u05ea \u05d7\u05de\u05e5",
+            "memo": "Latest time of day to eat chametz on the day before Pesach"
+        },
+        {
+            "title": "Biur Chametz",
+            "date": "2027-04-21T11:47:00-04:00",
+            "category": "zmanim",
+            "subcat": "biurChametz",
+            "hebrew": "\u05d1\u05e2\u05d5\u05e8 \u05d7\u05de\u05e5",
+            "memo": "Latest time of day to sell and burn chametz before Pesach"
+        },
+        {
+            "title": "Erev Pesach",
+            "date": "2027-04-21",
+            "hdate": "14 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "hebrew": "\u05e2\u05e8\u05d1 \u05e4\u05e1\u05d7",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Candle lighting: 7:23pm",
+            "date": "2027-04-21T19:23:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Erev Pesach"
+        },
+        {
+            "title": "Pesach I",
+            "date": "2027-04-22",
+            "hdate": "15 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d0\u05f3",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Candle lighting: 8:26pm",
+            "date": "2027-04-22T20:26:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Pesach I"
+        },
+        {
+            "title": "Pesach II",
+            "date": "2027-04-23",
+            "hdate": "16 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d1\u05f3",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Candle lighting: 7:25pm",
+            "date": "2027-04-23T19:25:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Pesach II"
+        },
+        {
+            "title": "Pesach III (CH\u2019\u2019M)",
+            "date": "2027-04-24",
+            "hdate": "17 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Pesach III (CH''M)",
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d2\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Havdalah: 8:28pm",
+            "date": "2027-04-24T20:28:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        },
+        {
+            "title": "Pesach IV (CH\u2019\u2019M)",
+            "date": "2027-04-25",
+            "hdate": "18 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Pesach IV (CH''M)",
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d3\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Pesach V (CH\u2019\u2019M)",
+            "date": "2027-04-26",
+            "hdate": "19 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Pesach V (CH''M)",
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d4\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Pesach VI (CH\u2019\u2019M)",
+            "date": "2027-04-27",
+            "hdate": "20 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "title_orig": "Pesach VI (CH''M)",
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d5\u05f3 (\u05d7\u05d5\u05d4\u05f4\u05de)",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Candle lighting: 7:29pm",
+            "date": "2027-04-27T19:29:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Pesach VI (CH\u2019\u2019M)"
+        },
+        {
+            "title": "Pesach VII",
+            "date": "2027-04-28",
+            "hdate": "21 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d6\u05f3",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Candle lighting: 8:33pm",
+            "date": "2027-04-28T20:33:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea",
+            "memo": "Pesach VII"
+        },
+        {
+            "title": "Pesach VIII",
+            "date": "2027-04-29",
+            "hdate": "22 Nisan 5787",
+            "category": "holiday",
+            "subcat": "major",
+            "yomtov": true,
+            "hebrew": "\u05e4\u05e1\u05d7 \u05d7\u05f3",
+            "link": "https://hebcal.com/h/pesach-2027?us=js&um=api",
+            "memo": "Passover, the Feast of Unleavened Bread. Also called Chag HaMatzot (the Festival of Matzah), it commemorates the Exodus and freedom of the Israelites from ancient Egypt"
+        },
+        {
+            "title": "Havdalah: 8:34pm",
+            "date": "2027-04-29T20:34:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4",
+            "memo": "Pesach VIII"
+        },
+        {
+            "title": "Candle lighting: 7:33pm",
+            "date": "2027-04-30T19:33:00-04:00",
+            "category": "candles",
+            "title_orig": "Candle lighting",
+            "hebrew": "\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea"
+        },
+        {
+            "title": "Havdalah: 8:37pm",
+            "date": "2027-05-01T20:37:00-04:00",
+            "category": "havdalah",
+            "title_orig": "Havdalah",
+            "hebrew": "\u05d4\u05d1\u05d3\u05dc\u05d4"
+        }
+    ]
+}

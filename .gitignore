@@ -1,0 +1,17 @@
+# Secrets and local state: never commit
+token.json
+token.json.lock
+*.token
+.token-*
+config.ini
+config.toml
+.env
+*.secret
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
