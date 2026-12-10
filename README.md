@@ -147,6 +147,25 @@ journalctl --user -u 'sabbath-mode-*' --since -7d
 
 To run system-wide instead, set `systemd_scope = system` and `unit_dir = /etc/systemd/system`, and run the tool as root.
 
+## Status page
+
+A small, read-only web page shows:
+
+- the fridge's current Sabbath mode
+- your settings
+- the last weekly plan run and recent on/off commands with their results
+- every Shabbos and Yom Tov for the next 12 months, with the on/off times and whether a timer is set
+- a month-by-month calendar of the Hebcal candle-lighting and Havdalah times
+
+```bash
+sabbath-mode web                         # http://127.0.0.1:8765/
+sabbath-mode web --host 0.0.0.0          # reachable from your LAN / Tailscale
+cp systemd/sabbath-mode-web.service ~/.config/systemd/user/
+systemctl --user enable --now sabbath-mode-web.service
+```
+
+The page caches 12 months of Hebcal times and refreshes them daily. It never sends commands or changes timers. `GET /api` returns the same data as JSON.
+
 ## Configuration reference
 
 See [`config.example.toml`](config.example.toml) (or [`config.example.ini`](config.example.ini)). Every key can also be set as an environment variable `SABBATH_MODE_<KEY>`, for example `SABBATH_MODE_ZIP=11230` or `SABBATH_MODE_DEVICE_ID=...`. Set `SABBATH_MODE_CONFIG` to use a different config file (`.toml` or `.ini`).

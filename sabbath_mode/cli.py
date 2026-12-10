@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from . import __version__, hebcal, net, oauth, schedule, smartthings, systemd
+from . import __version__, hebcal, net, oauth, schedule, smartthings, state, systemd
 from .config import Config, ConfigError, load
 
 log = logging.getLogger("sabbath_mode")
@@ -139,24 +139,30 @@ def cmd_set(cfg: Config, args) -> int:
     if args.not_after and now > dt.datetime.fromisoformat(args.not_after):
         log.warning("Skipping '%s': it is past --not-after %s (stale catch-up after downtime)",
                     args.action, args.not_after)
+        state.record_command(args.action, "skipped", f"past --not-after {args.not_after}")
         return 0
     if args.dry_run:
         print(f"[dry-run] would POST {args.action} to device {device_id} and verify")
         return 0
 
     attempts = max(1, cfg.retries)
+    last_error = ""
     for attempt in range(1, attempts + 1):
         try:
             st = _client(cfg).set_and_verify(device_id, args.action, cfg.component)
             log.info("Sabbath mode is %s (verified, status timestamp %s)", st["value"], st["timestamp"])
+            state.record_command(args.action, "ok", f"verified {st['value']} (attempt {attempt})")
             return 0
-        except oauth.AuthError:
+        except oauth.AuthError as exc:
+            state.record_command(args.action, "failed", str(exc))
             raise
         except (net.HTTPError, smartthings.CommandFailed, OSError) as exc:
             log.error("Attempt %d/%d failed: %s", attempt, attempts, exc)
+            last_error = str(exc)
             if attempt < attempts:
                 time.sleep(cfg.retry_delay_seconds)
     log.error("Giving up: Sabbath mode NOT set to %s", args.action)
+    state.record_command(args.action, "failed", f"{attempts} attempts; last: {last_error}")
     return 1
 
 
@@ -188,6 +194,8 @@ def cmd_plan(cfg: Config, args) -> int:
     if plan.inside:
         print(f"Inside a window now ({_fmt_window(plan.inside, tz)}).")
         print("Nothing is scheduled or changed during Shabbos/Yom Tov; existing timers stay as they are.")
+        if not args.dry_run:
+            state.record_plan("inside-window", [], inside=_fmt_window(plan.inside, tz))
         return 0
 
     if plan.turn_on_now:
@@ -201,13 +209,26 @@ def cmd_plan(cfg: Config, args) -> int:
         print("\n[dry-run] no timers written, no commands sent.")
         return 0
 
-    _token(cfg)  # refresh now, so the refresh token is rotated at least weekly
-    if plan.turn_on_now:
-        rc = cmd_set(cfg, argparse.Namespace(action="on", dry_run=False, not_after=None))
-        if rc:
-            return rc
-    timers = systemd.install(plan.events, cfg, now)
+    described = [ev.describe() for ev in plan.events]
+    try:
+        _token(cfg)  # refresh now, so the refresh token is rotated at least weekly
+        if plan.turn_on_now:
+            rc = cmd_set(cfg, argparse.Namespace(action="on", dry_run=False, not_after=None))
+            if rc:
+                state.record_plan("failed", described, error="immediate 'on' failed")
+                return rc
+        timers = systemd.install(plan.events, cfg, now)
+    except Exception as exc:
+        state.record_plan("failed", described, error=str(exc))
+        raise
+    state.record_plan("ok", described)
     print(f"\nInstalled {len(timers)} timer(s) in {cfg.unit_dir}")
+    return 0
+
+
+def cmd_web(cfg: Config, args) -> int:
+    from . import web
+    web.serve(cfg, args.host, args.port)
     return 0
 
 
@@ -249,6 +270,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true", help="print the schedule only")
     s.add_argument("--now", help="pretend it is this ISO time (testing)")
     s.set_defaults(func=cmd_plan)
+
+    s = sub.add_parser("web", help="read-only web page: status, timers, 12-month Hebcal calendar")
+    s.add_argument("--host", default="127.0.0.1", help="0.0.0.0 to reach it from other machines (default 127.0.0.1)")
+    s.add_argument("--port", type=int, default=8765)
+    s.set_defaults(func=cmd_web)
     return p
 
 

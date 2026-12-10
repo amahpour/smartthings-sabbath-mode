@@ -1,0 +1,15 @@
+# Optional read-only status page. Install to ~/.config/systemd/user/, then:
+#   systemctl --user enable --now sabbath-mode-web.service
+# Change --host to 0.0.0.0 (or a Tailscale IP) to view it from other machines.
+[Unit]
+Description=Sabbath mode status page
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/sabbath-mode web --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
