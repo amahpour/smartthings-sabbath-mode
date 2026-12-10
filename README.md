@@ -64,10 +64,10 @@ Edit `~/.config/sabbath-mode/config.toml` and set your `zip` (US) or `geonameid`
 | On an hour before candle lighting, so you can check the fridge by hand | `on_offset_minutes = 60` |
 | Shabbos ends at Rabbeinu Tam (72 minutes after sunset) | `havdalah_minutes = 72` |
 | Off right at that time | `off_offset_minutes = 0` |
-| Off a little later, for a margin | `off_offset_minutes = 10` |
+| Off a few minutes later, to be makpid (e.g. 75 min after sunset) | `havdalah_minutes = 72` + `off_offset_minutes = 3` |
 | Shabbos ends at tzeit (8.5°), Hebcal's default | leave `havdalah_minutes` out |
 
-For example, with Rabbeinu Tam and on an hour early:
+For example: on an hour before candle lighting, off 75 minutes after sunset (Rabbeinu Tam plus 3 minutes):
 
 ```toml
 [location]
@@ -76,7 +76,7 @@ havdalah_minutes = 72
 
 [schedule]
 on_offset_minutes = 60
-off_offset_minutes = 0
+off_offset_minutes = 3
 ```
 
 The same settings apply to Yom Tov. The Havdalah time after a chag also uses `havdalah_minutes`.
